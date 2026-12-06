@@ -34,6 +34,14 @@ nav ul a:hover::after{transform:scaleX(1)}
 .hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);align-items:center;gap:clamp(24px,5vw,72px);padding:110px clamp(16px,5vw,64px) 52px;background:linear-gradient(135deg,var(--bg) 55%,var(--mustard-lo))}
 .hero h1{font:clamp(4rem,10vw,10rem)/.9 var(--display);text-transform:uppercase}
 .hero .hero-label{margin-bottom:10px;font-size:.82rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase}
+.hero .typing-line{position:relative}
+.typed-text{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .hero .typing-line{color:transparent}
+  .typed-text{display:block;position:absolute;inset:0;color:var(--fg);pointer-events:none}
+  .typed-text.is-typing::after{content:"";display:inline-block;width:.06em;height:.78em;margin-left:.07em;background:currentColor;vertical-align:-.02em;animation:typing-caret .75s step-end infinite}
+}
+@keyframes typing-caret{50%{opacity:0}}
 .cta{display:flex;gap:14px;margin-top:24px;flex-wrap:wrap}
 .btn{display:inline-block;padding:14px 26px;font:600 1rem var(--body);text-decoration:none;border:2px solid var(--fg);background:var(--panel);color:var(--panel-fg);cursor:pointer;transition:transform .25s,background .25s,color .25s}
 .btn:hover{transform:translateY(-3px)}
@@ -54,8 +62,6 @@ h2{font:clamp(3rem,8vw,6.5rem)/.9 var(--display);margin-bottom:12px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;background:currentColor;border:2px solid currentColor}
 .col{background:var(--panel);padding:34px 26px;transition:background .4s,color .4s}
 .col:hover{background:var(--mustard);color:var(--ink)}
-.col svg{width:64px;height:64px;margin-bottom:18px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.col:hover svg{transform:rotate(-12deg) scale(1.12)}
 .col h3{font:2.2rem/1 var(--display);margin-bottom:8px}
 /* credits */
 .credits{text-align:center}
@@ -79,36 +85,44 @@ dialog .btn{background:var(--mustard);color:var(--ink);border-color:var(--mustar
 .casting-frame img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top}
 .casting-photos{max-width:1440px;margin-inline:auto}
 .casting-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
-.casting-card{--photo-delay:0ms;display:block;border:2px solid var(--fg);background:var(--panel);color:var(--panel-fg);text-decoration:none;transition:transform .35s,box-shadow .35s}
-.casting-card:nth-child(3n+2){--photo-delay:110ms}
-.casting-card:nth-child(3n){--photo-delay:220ms}
+.casting-card{--photo-delay:0ms;min-width:0;display:block;border:2px solid var(--fg);background:var(--panel);color:var(--panel-fg);text-decoration:none;transition:transform .45s cubic-bezier(.22,.65,.25,1),box-shadow .45s ease}
+@media (min-width:721px){.casting-card:nth-child(3n+2){--photo-delay:110ms}.casting-card:nth-child(3n){--photo-delay:220ms}}
+@media (min-width:421px) and (max-width:720px){.casting-card:nth-child(even){--photo-delay:110ms}}
 @media (prefers-reduced-motion:no-preference){
   .hero-portrait img{animation:opening-pan 4.6s cubic-bezier(.22,.61,.36,1) both}
-  .casting-card.is-visible .casting-frame img{animation:casting-pan 4.1s calc(var(--photo-delay) + .4s) ease-in-out}
-  .casting-card:nth-child(even) .casting-frame img{--pan-x:2%}
+  .casting-grid.reveal-on-scroll .casting-card.is-visible .casting-frame img{animation:casting-zoom 2.6s var(--photo-delay) cubic-bezier(.22,.65,.25,1) both}
   .casting-grid.reveal-on-scroll .casting-card:not(.is-visible):not(:focus){opacity:0;pointer-events:none}
-  .casting-grid.reveal-on-scroll .casting-card.is-visible:not(:focus){animation:portrait-in .8s var(--photo-delay) cubic-bezier(.2,.7,.2,1) backwards}
+  .casting-grid.reveal-on-scroll .casting-card.is-visible:not(:focus){animation:casting-reveal 1.2s var(--photo-delay) cubic-bezier(.22,.65,.25,1) backwards}
 }
-.casting-card:is(:hover,:focus-visible){transform:translateY(-5px);box-shadow:6px 8px 0 var(--fg)}
+.casting-card:focus-visible{box-shadow:5px 7px 0 var(--fg)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .casting-card.is-visible:hover{position:relative;z-index:1;transform:perspective(860px) translate3d(0,-10px,32px) rotateX(3deg);box-shadow:10px 14px 0 var(--fg)}
+  .casting-card.is-visible:hover img{transform:scale(1.08)}
+}
 .casting-frame{display:block;overflow:hidden}
-.casting-frame img{--pan-x:-2%;transform-origin:50% 28%;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
-.casting-card:is(:hover,:focus-visible) img{transform:scale(1.07)}
+.casting-frame img{transform-origin:50% 28%;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.casting-card:focus-visible img{transform:scale(1.04)}
 .casting-caption{display:block;padding:9px 12px;font-weight:600;font-size:.9rem}
 @keyframes opening-pan{
   from{scale:1.12;translate:-1.5% 0}
   to{scale:1;translate:0 0}
 }
-@keyframes casting-pan{
-  0%,100%{scale:1;translate:0 0}
-  52%{scale:1.14;translate:var(--pan-x) -1.5%}
+@keyframes casting-reveal{
+  from{opacity:0;translate:0 56px;scale:.94}
+  to{opacity:1;translate:0;scale:1}
+}
+@keyframes casting-zoom{
+  from{scale:1}
+  to{scale:1.12}
 }
 @keyframes portrait-in{from{opacity:0;translate:0 34px;scale:.98}to{opacity:1;translate:0;scale:1}}
 #portrait-viewer{width:max-content;max-width:calc(100% - 24px);max-height:calc(100% - 24px);padding:12px}
-#portrait-viewer img{display:block;max-width:100%;max-height:75vh;max-height:75dvh;object-fit:contain;margin-inline:auto}
+#portrait-viewer img{display:block;width:auto;max-width:100%;max-height:75vh;max-height:75dvh;object-fit:contain;margin-inline:auto}
 .portrait-viewer-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:10px}
 .portrait-viewer-header .btn{padding:6px 12px}
 .portrait-viewer-header .btn:focus-visible{outline-color:var(--panel-fg)}
 @media (max-width:720px){.hero{grid-template-columns:1fr;align-content:center;padding-top:88px;padding-bottom:40px;gap:24px}.hero-portrait{grid-row:1}.casting-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.casting-grid{grid-template-columns:minmax(0,1fr)}.casting-frame img{aspect-ratio:4/4.6}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.casting-card:is(:hover,:focus-visible),.casting-card:is(:hover,:focus-visible) img{transform:none}}
 </style>
 </head>
@@ -167,12 +181,12 @@ dialog .btn{background:var(--mustard);color:var(--ink);border-color:var(--mustar
 
 <section class="craft" id="craft">
   <h2>The craft</h2>
-  <p class="lead">Four jobs I take on, alone or with a crew, from first frame to final grade.</p>
+  <p class="lead">What draws me to a role and what I focus on in front of the camera.</p>
   <div class="cols">
-    <div class="col"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"><path d="M10 24h30l14-10v36L40 40H10z"/><circle cx="22" cy="32" r="3" fill="currentColor"/></svg><h3>Direction</h3><p>Script breakdowns, casting, blocking and performance on set.</p></div>
-    <div class="col"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"><rect x="6" y="18" width="40" height="30" rx="3"/><path d="M46 28l12-6v22l-12-6z"/><circle cx="26" cy="33" r="8"/><circle cx="16" cy="12" r="5"/><circle cx="32" cy="12" r="5"/></svg><h3>Cinematography</h3><p>Lensing, lighting and camera movement that fit the story’s mood.</p></div>
-    <div class="col"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><circle cx="16" cy="18" r="7"/><circle cx="16" cy="46" r="7"/><path d="M22 22l32 26M22 42l32-26"/></svg><h3>Editing</h3><p>Rhythm, pacing and sound design cut to the beat of the scene.</p></div>
-    <div class="col"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"><path d="M32 6C16 6 6 18 6 30c0 10 8 14 14 14 5 0 4 6 8 10 4 4 30-2 30-24C58 16 46 6 32 6z"/><circle cx="20" cy="26" r="3" fill="currentColor"/><circle cx="32" cy="18" r="3" fill="currentColor"/><circle cx="44" cy="26" r="3" fill="currentColor"/></svg><h3>Colour grading</h3><p>Looks built in-camera and finished in the grade, from warm to noir.</p></div>
+    <div class="col"><h3>Screen acting</h3><p>I focus on the small reactions and silences that make a close-up feel natural.</p></div>
+    <div class="col"><h3>Character work</h3><p>I start with what the character wants and look for how that shapes the way she speaks and moves.</p></div>
+    <div class="col"><h3>Dialogue</h3><p>I listen to my scene partner and let the rhythm of the conversation guide the delivery.</p></div>
+    <div class="col"><h3>Emotional range</h3><p>I?m drawn to scenes that move between warmth, humour and tension.</p></div>
   </div>
 </section>
 
@@ -200,7 +214,32 @@ dialog .btn{background:var(--mustard);color:var(--ink);border-color:var(--mustar
 </dialog>
 
 <script>
-const words=['DIRECTION','CINEMATOGRAPHY','EDITING','COLOUR GRADING','SHORT FILMS','MUSIC VIDEOS','DOCUMENTARY'];
+async function typeHeroIntro() {
+  if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+  const lines = [...document.querySelectorAll('.hero-label, .hero h1')].map(line => {
+    const text = Array.from(line.textContent);
+    const typed = document.createElement('span');
+    typed.className = 'typed-text';
+    typed.setAttribute('aria-hidden', 'true');
+    line.append(typed);
+    line.classList.add('typing-line');
+    return { line, typed, text };
+  });
+
+  for (const { line, typed, text } of lines) {
+    typed.classList.add('is-typing');
+    for (const letter of text) {
+      typed.textContent += letter;
+      await new Promise(resolve => setTimeout(resolve, 62));
+    }
+    line.classList.remove('typing-line');
+    typed.remove();
+  }
+}
+
+typeHeroIntro();
+const words=['SCREEN ACTING','CHARACTER WORK','DIALOGUE','EMOTIONAL RANGE'];
 document.getElementById('marq').innerHTML=[...words,...words].map(w=>`<span>${w} ★</span>`).join('');
 const viewer = document.querySelector('#portrait-viewer');
 const viewerImage = viewer.querySelector('img');
@@ -212,7 +251,7 @@ const photoObserver = 'IntersectionObserver' in window ? new IntersectionObserve
     target.classList.add('is-visible');
     photoObserver.unobserve(target);
   });
-}, { rootMargin: "0px 0px -6% 0px", threshold: 0.12 }) : null;
+}, { rootMargin: "0px 0px -12% 0px", threshold: 0.18 }) : null;
 if (photoObserver) castingGrid.classList.add('reveal-on-scroll');
 
 castingGrid.querySelectorAll('.casting-card').forEach(card => {
